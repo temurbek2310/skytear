@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Halden — All-in-One CRM for Sales Teams</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --blue: #2b8bf2;
+      --blue-hover: #1f78dc;
+      --ink: #14161c;
+      --muted: #7b7f8a;
+      --hairline: #e6e7ea;
+      --paper: #ffffff;
+      --backdrop: #bdbdbd;
+      --ease: cubic-bezier(.2, .8, .2, 1);
+      --sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+      --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--backdrop);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+    }
+
+    button, input {
+      font-family: inherit;
+      letter-spacing: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .sheet {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 6px;
+      background-color: var(--paper);
+      overflow-x: clip;
+    }
+
+    /* ---------------- HERO ---------------- */
+    .hero {
+      position: relative;
+      height: clamp(440px, 46.6vw, calc(100svh - 12px));
+      width: 100%;
+      overflow: hidden;
+      background-color: #3d82cf;
+      background-image: url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_093712_934889a1-5507-486a-85e0-31c87bb725b2.png&w=640&q=70");
+      background-size: cover;
+      background-position: center;
+    }
+
+    .hero-fallback {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+      pointer-events: none;
+    }
+
+    .hero.no-webgl .hero-fallback {
+      display: block;
+    }
+
+    .tear-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: pan-y;
+    }
+
+    .hero-ui {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .hero-nav {
+      position: absolute;
+      top: 16px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-box {
+      pointer-events: auto;
+      position: relative;
+      width: min(344px, 56vw);
+      height: 52px;
+      padding: 3px 3px 3px 16px;
+      background: var(--paper);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--ink);
+    }
+
+    .brand-mark {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      color: var(--ink);
+    }
+
+    .brand-word {
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .menu-btn {
+      width: 46px;
+      height: 46px;
+      flex: none;
+      border: 0;
+      padding: 0;
+      background: var(--blue);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background-color 0.25s var(--ease);
+    }
+
+    .menu-btn:hover {
+      background: var(--blue-hover);
+    }
+
+    .menu-line {
+      width: 18px;
+      height: 1.5px;
+      background: #ffffff;
+      display: block;
+      transition: transform 0.28s var(--ease);
+    }
+
+    .menu-btn:hover .menu-line:first-child {
+      transform: translateY(-2.5px);
+    }
+
+    .menu-btn:hover .menu-line:last-child {
+      transform: translateY(2.5px);
+    }
+
+    .menu-btn[aria-expanded="true"] .menu-line:first-child {
+      transform: translateY(3.25px) rotate(45deg);
+    }
+
+    .menu-btn[aria-expanded="true"] .menu-line:last-child {
+      transform: translateY(-3.25px) rotate(-45deg);
+    }
+
+    .nav-drawer {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: 100%;
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      padding: 8px 0;
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+      box-shadow: 0 18px 36px rgba(20, 22, 28, 0.14);
+    }
+
+    .nav-drawer.is-open {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .nav-drawer a,
+    .nav-drawer button {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 14.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+    }
+
+    .nav-drawer a:hover,
+    .nav-drawer button:hover {
+      background: #f5f6f8;
+      color: var(--blue);
+    }
+
+    .nav-right {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+
+    .nav-signin {
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 500;
+      transition: opacity 0.25s var(--ease);
+      text-shadow: 0 1px 10px rgba(10, 25, 48, 0.28);
+    }
+
+    .nav-signin:hover {
+      opacity: 0.78;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 52px;
+      padding: 0 32px;
+      border: 0;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.25s var(--ease);
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-hover);
+    }
+
+    .hero-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ffffff;
+      white-space: nowrap;
+      text-shadow: 0 1px 10px rgba(10, 20, 40, 0.45);
+      transition: opacity 0.6s var(--ease);
+      user-select: none;
+    }
+
+    .hero-hint.is-hidden {
+      opacity: 0;
+    }
+
+    /* ---------------- INTRO & LOGO STRIP ---------------- */
+    .intro {
+      padding: clamp(54px, 7.2vw, 102px) 0 0;
+      text-align: center;
+    }
+
+    .proof-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: clamp(26px, 3vw, 40px);
+    }
+
+    .proof-line {
+      flex: 1;
+      height: 1px;
+      max-width: 420px;
+    }
+
+    .proof-line--left {
+      background: linear-gradient(to left, var(--hairline), transparent);
+    }
+
+    .proof-line--right {
+      background: linear-gradient(to right, var(--hairline), transparent);
+    }
+
+    .proof-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatars {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background-image: url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_094139_ba6408ec-3977-49ad-bba9-e0e20f5f557a.png&w=200&q=85");
+      background-size: 200% 200%;
+      background-repeat: no-repeat;
+      box-shadow: 0 0 0 1px rgba(20, 22, 28, 0.06);
+      opacity: 0;
+      transform: scale(0.45);
+      transition: opacity 0.45s var(--ease), transform 0.55s var(--ease);
+    }
+
+    .avatar + .avatar {
+      margin-left: -6px;
+    }
+
+    .avatar--1 { background-position: 0% 0%; transition-delay: 0.05s; }
+    .avatar--2 { background-position: 100% 0%; transition-delay: 0.13s; }
+    .avatar--3 { background-position: 0% 100%; transition-delay: 0.21s; }
+    .avatar--4 { background-position: 100% 100%; transition-delay: 0.29s; }
+
+    .intro.is-visible .avatar {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .proof-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--hairline);
+    }
+
+    .proof-text {
+      font-size: 17px;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+    }
+
+    .intro-headline {
+      margin: 0 auto clamp(48px, 6.2vw, 88px);
+      padding: 0 20px;
+      font-family: var(--serif);
+      font-weight: 340;
+      font-variation-settings: "opsz" 72, "wght" 340;
+      font-size: clamp(40px, 4.7vw, 68px);
+      line-height: 0.92;
+      letter-spacing: -0.045em;
+      color: var(--ink);
+    }
+
+    .line-mask {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.1em;
+      margin-bottom: -0.1em;
+    }
+
+    .line-inner {
+      display: block;
+      transform: translateY(108%);
+      transition: transform 1s var(--ease);
+    }
+
+    .line-mask:nth-child(2) .line-inner {
+      transition-delay: 90ms;
+    }
+
+    .is-revealed .line-inner {
+      transform: translateY(0);
+    }
+
+    /* Logo strip */
+    .logo-strip {
+      margin: 0 -6px;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      overflow: hidden;
+    }
+
+    .logo-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 26s linear infinite;
+    }
+
+    .logo-strip:hover .logo-track {
+      animation-play-state: paused;
+    }
+
+    .logo-set {
+      display: flex;
+      flex: none;
+    }
+
+    .logo-cell {
+      width: 224.5px;
+      height: 67px;
+      flex: none;
+      border-right: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      color: var(--muted);
+      background: var(--paper);
+      transition: color 0.25s var(--ease), background-color 0.25s var(--ease);
+      user-select: none;
+    }
+
+    .logo-cell:hover {
+      color: var(--ink);
+      background: #f7f7f8;
+    }
+
+    .logo-glyph {
+      flex: none;
+    }
+
+    .wm-orbita {
+      font-size: 19px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+    }
+
+    .wm-quillhub {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .wm-bascule {
+      font-size: 17.5px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+    }
+
+    .wm-tessera {
+      font-family: var(--serif);
+      font-size: 21px;
+      font-weight: 340;
+      letter-spacing: -0.03em;
+    }
+
+    .wm-monorow {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+    }
+
+    .wm-interlock {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+    }
+
+    .wm-clove {
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-33.333333%); }
+    }
+
+    /* ---------------- FEATURES ---------------- */
+    .features {
+      padding: clamp(70px, 10.4vw, 150px) clamp(18px, 4.5vw, 66px) clamp(70px, 8.8vw, 128px);
+      display: grid;
+      grid-template-columns: 1fr 43.5%;
+      gap: clamp(32px, 5vw, 76px);
+      align-items: stretch;
+    }
+
+    .features-left {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.75s var(--ease), transform 0.75s var(--ease);
+    }
+
+    .features.is-visible .reveal-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .features.is-visible .reveal-delay-1 { transition-delay: 0ms; }
+    .features.is-visible .reveal-delay-2 { transition-delay: 70ms; }
+    .features.is-visible .reveal-delay-3 { transition-delay: 140ms; }
+    .features.is-visible .reveal-delay-4 { transition-delay: 210ms; }
+    .features.is-visible .reveal-delay-5 { transition-delay: 280ms; }
+
+    /* Tab bar */
+    .tab-bar {
+      position: relative;
+      width: 100%;
+      max-width: 580px;
+      height: 52px;
+      padding: 6px;
+      background: var(--blue);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      --active-idx: 0;
+      --tab-progress: 0;
+    }
+
+    .tab-slab {
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      left: 6px;
+      width: calc((100% - 12px) / 4);
+      background: var(--paper);
+      transform: translateX(calc(var(--active-idx) * 100%));
+      transition: transform 0.55s var(--ease);
+      z-index: 1;
+    }
+
+    .tab-progress-wrap {
+      position: absolute;
+      bottom: 2px;
+      left: 6px;
+      width: calc((100% - 12px) / 4);
+      height: 2px;
+      transform: translateX(calc(var(--active-idx) * 100%));
+      transition: transform 0.55s var(--ease), opacity 0.25s var(--ease);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .tab-progress-fill {
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      transform-origin: left center;
+      transform: scaleX(var(--tab-progress));
+    }
+
+    .tab-bar.is-stopped .tab-progress-wrap {
+      opacity: 0;
+    }
+
+    .tab-btn {
+      position: relative;
+      z-index: 2;
+      border: 0;
+      background: transparent;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 0 6px;
+      cursor: pointer;
+      transition: color 0.35s var(--ease);
+      white-space: nowrap;
+    }
+
+    .tab-btn.is-active {
+      color: var(--ink);
+    }
+
+    .feature-copy {
+      margin-top: clamp(34px, 4.4vw, 60px);
+      margin-bottom: clamp(36px, 4.4vw, 60px);
+      transition: opacity 0.32s var(--ease), transform 0.32s var(--ease), filter 0.32s var(--ease);
+    }
+
+    .feature-copy.is-swapping {
+      opacity: 0;
+      transform: translateY(14px);
+      filter: blur(6px);
+    }
+
+    .feature-heading {
+      margin: 0 0 18px;
+      max-width: 8.7em;
+      font-family: var(--serif);
+      font-weight: 340;
+      font-variation-settings: "opsz" 60, "wght" 340;
+      font-size: clamp(34px, 3.75vw, 54px);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+    }
+
+    .feature-desc {
+      margin: 0;
+      max-width: 27.5em;
+      font-size: 17.5px;
+      line-height: 1.48;
+      color: var(--muted);
+    }
+
+    .feature-grid {
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px 34px;
+      max-width: 520px;
+    }
+
+    .feature-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 7px;
+      transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+    }
+
+    .feature-item.is-swapping {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .feature-icon {
+      width: 20px;
+      height: 20px;
+      color: var(--blue);
+      margin-bottom: 2px;
+    }
+
+    .feature-label {
+      font-size: 16.5px;
+      font-weight: 500;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .feature-sub {
+      font-size: 14.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Right column media + glass chart card */
+    .features-right {
+      position: relative;
+      min-height: clamp(340px, 37.5vw, 540px);
+      display: flex;
+    }
+
+    .collage-frame {
+      position: relative;
+      width: 100%;
+      min-height: clamp(340px, 37.5vw, 540px);
+      overflow: hidden;
+      background: #c7d9ea;
+    }
+
+    .collage-img {
+      position: absolute;
+      top: -12px;
+      left: -12px;
+      width: calc(100% + 24px);
+      height: calc(100% + 24px);
+      object-fit: cover;
+      display: block;
+      transform: translate3d(var(--img-x, 0px), var(--img-y, 0px), 0);
+      transition: transform 0.35s var(--ease);
+      will-change: transform;
+    }
+
+    .chart-card {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 54%;
+      min-width: 224px;
+      max-width: 340px;
+      padding: 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.34);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 22px 46px rgba(20, 22, 28, 0.16);
+      transform: perspective(900px) translate3d(var(--card-x, 0px), var(--card-y, 0px), 0) rotateX(var(--card-rx, 0deg)) rotateY(var(--card-ry, 0deg));
+      transition: transform 0.35s var(--ease), opacity 0.75s var(--ease);
+      will-change: transform;
+      z-index: 3;
+    }
+
+    .chart-panel {
+      background: #ffffff;
+      border-radius: 6px;
+      padding: 15px clamp(9px, 1vw, 14px) 11px;
+    }
+
+    .chart-plot {
+      position: relative;
+      height: 148px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: clamp(3px, 0.55vw, 7px);
+      align-items: end;
+      padding-top: 12px;
+    }
+
+    .chart-bar-col {
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .chart-bar {
+      position: relative;
+      width: 100%;
+      height: var(--h, 50%);
+      border-radius: 5px;
+      background: #e6e8ed;
+      transition: height 0.9s var(--ease), background-color 0.4s var(--ease);
+      transition-delay: calc(var(--i, 0) * 45ms), 0ms;
+    }
+
+    .chart-bar.is-highlight {
+      background: var(--blue);
+    }
+
+    .chart-bar-dot,
+    .chart-bar-dash {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ffffff;
+      opacity: 0;
+      transition: opacity 0.3s var(--ease);
+      pointer-events: none;
+    }
+
+    .chart-bar-dot {
+      top: 7px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .chart-bar-dash {
+      top: 16px;
+      width: 10px;
+      height: 2px;
+      border-radius: 1px;
+    }
+
+    .chart-bar.is-highlight .chart-bar-dot,
+    .chart-bar.is-highlight .chart-bar-dash {
+      opacity: 1;
+    }
+
+    .chart-guide {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: var(--line-h, 60%);
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+      transition: bottom 0.9s var(--ease);
+      z-index: 2;
+    }
+
+    .chart-tag {
+      flex: none;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 500;
+      line-height: 1;
+      padding: 4px 8px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(43, 139, 242, 0.28);
+    }
+
+    .chart-dashline {
+      flex: 1;
+      height: 0;
+      border-top: 1.5px dashed rgba(255, 255, 255, 0.92);
+      filter: drop-shadow(0 0 1px rgba(20, 22, 28, 0.16));
+    }
+
+    .chart-days {
+      margin-top: 9px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: clamp(3px, 0.55vw, 7px);
+      text-align: center;
+      font-size: clamp(9.5px, 0.85vw, 11px);
+      color: var(--muted);
+    }
+
+    .chart-day.is-highlight {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* ---------------- NIGHT BAND ---------------- */
+    .night-band {
+      position: relative;
+      height: clamp(300px, 31vw, 460px);
+      width: 100%;
+      overflow: hidden;
+      background-color: #162338;
+      background-image: url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_094037_b5fcf34f-3245-4e3e-9e1d-9d2a2d441bf9.png&w=2400&q=88");
+      background-size: cover;
+      background-position: center;
+    }
+
+    .night-ui {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      padding: clamp(22px, 3.2vw, 44px) clamp(20px, 3.8vw, 52px);
+      background: linear-gradient(90deg, rgba(16, 26, 44, 0.34) 0%, rgba(16, 26, 44, 0.14) 44%, transparent 66%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .night-heading {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 340;
+      font-variation-settings: "opsz" 72, "wght" 340;
+      font-size: clamp(36px, 4.4vw, 64px);
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      color: #ffffff;
+      text-shadow: 0 2px 18px rgba(10, 20, 42, 0.32);
+    }
+
+    .night-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .night-copy {
+      margin: 0;
+      max-width: 24.5em;
+      font-size: 16px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.94);
+      text-shadow: 0 1px 14px rgba(10, 20, 42, 0.42);
+    }
+
+    .btn-white {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 52px;
+      padding: 0 32px;
+      border: 0;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      flex: none;
+      transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
+    }
+
+    .btn-white:hover {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    /* ---------------- FOOTER ---------------- */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px clamp(14px, 2.5vw, 32px) 14px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .footer-links a:hover {
+      color: var(--ink);
+    }
+
+    /* ---------------- DIALOG MODAL ---------------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(20, 22, 28, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s var(--ease);
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--paper);
+      padding: 32px;
+      border: 1px solid var(--hairline);
+      transform: translateY(14px);
+      transition: transform 0.3s var(--ease);
+    }
+
+    .modal-backdrop.is-open .modal-box {
+      transform: translateY(0);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 340;
+      font-size: 30px;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--hairline);
+      background: transparent;
+      color: var(--ink);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: #f5f6f8;
+    }
+
+    .modal-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .modal-field label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .modal-field input {
+      height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--hairline);
+      font-size: 15px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s var(--ease);
+    }
+
+    .modal-field input:focus {
+      border-color: var(--blue);
+    }
+
+    .modal-submit {
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .modal-status {
+      margin: 12px 0 0;
+      font-size: 14px;
+      color: var(--blue);
+      min-height: 20px;
+    }
+
+    /* ---------------- RESPONSIVE ---------------- */
+    @media (max-width: 860px) {
+      .hero-nav {
+        gap: 10px;
+      }
+
+      .nav-signin {
+        display: none;
+      }
+
+      .brand-box {
+        height: 46px;
+        width: min(344px, 50vw);
+        padding: 3px 3px 3px 14px;
+      }
+
+      .menu-btn {
+        width: 40px;
+        height: 40px;
+      }
+
+      .btn-primary {
+        height: 46px;
+        padding: 0 18px;
+        font-size: 15px;
+      }
+
+      .logo-cell {
+        width: 170px;
+      }
+
+      .features {
+        grid-template-columns: 1fr;
+      }
+
+      .features-right {
+        order: -1;
+      }
+
+      .night-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .btn-white {
+        height: 46px;
+        padding: 0 24px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .tab-btn {
+        font-size: 12.5px;
+        padding: 0 3px;
+      }
+
+      .feature-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .chart-card {
+        width: 66%;
+        min-width: 210px;
+        top: 12px;
+        right: 12px;
+      }
+
+      .chart-days {
+        font-size: 10px;
+      }
+
+      .footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .logo-track {
+        animation: none;
+      }
+      .avatar,
+      .line-inner,
+      .reveal-item,
+      .feature-copy,
+      .chart-bar,
+      .chart-guide,
+      .tab-slab {
+        transition: none !important;
+      }
+      .avatar,
+      .reveal-item {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .line-inner {
+        transform: translateY(0) !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <img
+        class="hero-fallback"
+        src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_093712_934889a1-5507-486a-85e0-31c87bb725b2.png&w=2400&q=88"
+        alt="Vivid blue sky packed with white cumulus clouds"
+      />
+      <canvas class="tear-canvas" id="heroCanvas" aria-label="Interactive torn paper sky"></canvas>
+
+      <div class="hero-ui">
+        <header class="hero-nav">
+          <div class="brand-box">
+            <a class="brand-link" href="#hero" aria-label="Halden home">
+              <svg class="brand-mark" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M2 16C2 8.268 8.268 2 16 2" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" />
+              </svg>
+              <span class="brand-word">Halden</span>
+            </a>
+            <button
+              type="button"
+              class="menu-btn"
+              id="menuBtn"
+              aria-label="Open menu"
+              aria-expanded="false"
+              aria-controls="navDrawer"
+            >
+              <span class="menu-line"></span>
+              <span class="menu-line"></span>
+            </button>
+            <nav class="nav-drawer" id="navDrawer" aria-label="Primary navigation">
+              <a href="#features" data-tab-jump="0">Outreach</a>
+              <a href="#features" data-tab-jump="1">Automation</a>
+              <a href="#features" data-tab-jump="2">Analytics</a>
+              <a href="#features" data-tab-jump="3">Integrations</a>
+              <button type="button" data-open-modal="signin">Sign In</button>
+              <button type="button" data-open-modal="sales">Contact Sales</button>
+            </nav>
+          </div>
+
+          <div class="nav-right">
+            <a class="nav-signin" href="#signin" data-open-modal="signin">Sign In</a>
+            <button type="button" class="btn-primary" data-open-modal="sales">Contact Sales</button>
+          </div>
+        </header>
+
+        <div class="hero-hint" id="heroHint">Move to tear the sky</div>
+      </div>
+    </section>
+
+    <!-- INTRO & LOGO STRIP -->
+    <section class="intro" id="intro">
+      <div class="proof-row">
+        <span class="proof-line proof-line--left" aria-hidden="true"></span>
+        <div class="proof-pill">
+          <div class="avatars" aria-hidden="true">
+            <span class="avatar avatar--1"></span>
+            <span class="avatar avatar--2"></span>
+            <span class="avatar avatar--3"></span>
+            <span class="avatar avatar--4"></span>
+          </div>
+          <span class="proof-divider" aria-hidden="true"></span>
+          <span class="proof-text">Used by 1,000+ sales teams</span>
+        </div>
+        <span class="proof-line proof-line--right" aria-hidden="true"></span>
+      </div>
+
+      <h1 class="intro-headline" id="introHeadline">
+        <span class="line-mask"><span class="line-inner">All-in-One CRM</span></span>
+        <span class="line-mask"><span class="line-inner">for Sales Teams</span></span>
+      </h1>
+
+      <div class="logo-strip" aria-label="Customer logos">
+        <div class="logo-track" id="logoTrack">
+          <!-- Set 1 (cloned twice via JS for 3 total copies) -->
+          <div class="logo-set">
+            <div class="logo-cell">
+              <svg class="logo-glyph" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.3" />
+                <circle cx="9" cy="9" r="2" fill="currentColor" />
+              </svg>
+              <span class="wm-orbita">Orbita</span>
+            </div>
+            <div class="logo-cell">
+              <svg class="logo-glyph" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.5" />
+                <path d="M9 4.2L11 9L9 13.8L7 9L9 4.2Z" fill="currentColor" />
+              </svg>
+              <span class="wm-quillhub">Quillhub</span>
+            </div>
+            <div class="logo-cell">
+              <svg class="logo-glyph" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.4" />
+                <path d="M4.5 12.2L13.5 5.8" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+              <span class="wm-bascule">Bascule</span>
+            </div>
+            <div class="logo-cell">
+              <span class="wm-tessera">tessera</span>
+            </div>
+            <div class="logo-cell">
+              <span class="wm-monorow">MONOROW</span>
+            </div>
+            <div class="logo-cell">
+              <svg class="logo-glyph" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="1" y="1" width="14" height="14" stroke="currentColor" stroke-width="1.2" />
+                <path d="M4.5 4V12M7 4V12M9.5 4V12M11.5 4V12" stroke="currentColor" stroke-width="1.2" />
+              </svg>
+              <span class="wm-interlock">INTERLOCK</span>
+            </div>
+            <div class="logo-cell">
+              <svg class="logo-glyph" width="19" height="14" viewBox="0 0 19 14" fill="none" aria-hidden="true">
+                <rect x="1" y="3.5" width="9.5" height="7" rx="3.5" stroke="currentColor" stroke-width="1.5" />
+                <rect x="8.5" y="3.5" width="9.5" height="7" rx="3.5" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+              <span class="wm-clove">clove</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="features" id="features">
+      <div class="features-left">
+        <div class="tab-bar reveal-item reveal-delay-1" id="tabBar" role="tablist" aria-label="Platform capabilities">
+          <div class="tab-slab" aria-hidden="true"></div>
+          <div class="tab-progress-wrap" aria-hidden="true">
+            <div class="tab-progress-fill"></div>
+          </div>
+          <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="0">Outreach</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="1">Automation</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="2">Analytics</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="3">Integrations</button>
+        </div>
+
+        <div class="feature-copy reveal-item reveal-delay-2" id="featureCopy">
+          <h2 class="feature-heading" id="featureHeading">Enhanced your team productivity</h2>
+          <p class="feature-desc" id="featureDesc">
+            Halden is an advanced analytics tools provide insights into team performance, engagement, and satisfaction.
+          </p>
+        </div>
+
+        <div class="feature-grid reveal-item reveal-delay-3" id="featureGrid"></div>
+      </div>
+
+      <div class="features-right reveal-item reveal-delay-4" id="featuresMedia">
+        <div class="collage-frame">
+          <img
+            class="collage-img"
+            id="collageImg"
+            src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_094339_21b17037-cb1b-43e1-9e92-030a5e55fb67.png&w=1400&q=88"
+            alt="Classical sandstone statues against a cloudy blue sky with a small moon"
+          />
+        </div>
+
+        <div class="chart-card reveal-item reveal-delay-5" id="chartCard" aria-label="Weekly metric chart">
+          <div class="chart-panel">
+            <div class="chart-plot" id="chartPlot">
+              <div class="chart-guide" id="chartGuide" style="--line-h: 60%;">
+                <span class="chart-tag" id="chartTag">Interactions</span>
+                <span class="chart-dashline"></span>
+              </div>
+              <!-- 7 bars injected by JS -->
+            </div>
+            <div class="chart-days" id="chartDays"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NIGHT BAND -->
+    <section class="night-band" id="nightBand">
+      <canvas class="tear-canvas" id="nightCanvas" aria-label="Interactive day-to-night torn paper sky"></canvas>
+
+      <div class="night-ui">
+        <h2 class="night-heading" id="nightHeading">
+          <span class="line-mask"><span class="line-inner">Turn Data Into</span></span>
+          <span class="line-mask"><span class="line-inner">Decisions</span></span>
+        </h2>
+
+        <div class="night-bottom">
+          <p class="night-copy">Every call, email and deal in one place, so the next move is always obvious.</p>
+          <button type="button" class="btn-white" data-open-modal="sales">Contact Sales</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <span>© 2026 Halden Labs</span>
+      <nav class="footer-links" aria-label="Legal and status">
+        <a href="#privacy" data-open-modal="sales">Privacy</a>
+        <span aria-hidden="true">·</span>
+        <a href="#terms" data-open-modal="sales">Terms</a>
+        <span aria-hidden="true">·</span>
+        <a href="#status" data-open-modal="sales">Status</a>
+      </nav>
+    </footer>
+  </main>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalTitle">Contact Sales</h3>
+        <button type="button" class="modal-close" id="modalClose" aria-label="Close dialog">×</button>
+      </div>
+      <form id="modalForm">
+        <div class="modal-field" id="modalNameField">
+          <label for="modalName">Work name</label>
+          <input id="modalName" type="text" placeholder="Claire Vance" required />
+        </div>
+        <div class="modal-field">
+          <label for="modalEmail">Work email</label>
+          <input id="modalEmail" type="email" placeholder="claire@haldenlabs.com" required />
+        </div>
+        <button type="submit" class="btn-primary modal-submit" id="modalSubmit">Request a walkthrough</button>
+        <p class="modal-status" id="modalStatus" role="status"></p>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* ---------------- LOGO STRIP (3 COPIES) ---------------- */
+      const logoTrack = document.getElementById("logoTrack");
+      const firstSet = logoTrack.firstElementChild;
+      logoTrack.appendChild(firstSet.cloneNode(true));
+      logoTrack.appendChild(firstSet.cloneNode(true));
+
+      /* ---------------- NAV DRAWER & MODAL ---------------- */
+      const menuBtn = document.getElementById("menuBtn");
+      const navDrawer = document.getElementById("navDrawer");
+
+      function toggleDrawer(force) {
+        const open = typeof force === "boolean" ? force : !navDrawer.classList.contains("is-open");
+        navDrawer.classList.toggle("is-open", open);
+        menuBtn.setAttribute("aria-expanded", String(open));
+      }
+
+      menuBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleDrawer();
+      });
+
+      document.addEventListener("click", function (e) {
+        if (!navDrawer.contains(e.target) && e.target !== menuBtn) {
+          toggleDrawer(false);
+        }
+      });
+
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalNameField = document.getElementById("modalNameField");
+      const modalName = document.getElementById("modalName");
+      const modalEmail = document.getElementById("modalEmail");
+      const modalSubmit = document.getElementById("modalSubmit");
+      const modalStatus = document.getElementById("modalStatus");
+      const modalForm = document.getElementById("modalForm");
+      const modalClose = document.getElementById("modalClose");
+      let modalMode = "sales";
+
+      function openModal(mode) {
+        modalMode = mode === "signin" ? "signin" : "sales";
+        toggleDrawer(false);
+        modalStatus.textContent = "";
+        modalForm.reset();
+        if (modalMode === "signin") {
+          modalTitle.textContent = "Sign in to Halden";
+          modalNameField.style.display = "none";
+          modalName.required = false;
+          modalSubmit.textContent = "Send magic link";
+        } else {
+          modalTitle.textContent = "Contact Sales";
+          modalNameField.style.display = "flex";
+          modalName.required = true;
+          modalSubmit.textContent = "Request a walkthrough";
+        }
+        modalBackdrop.classList.add("is-open");
+        modalBackdrop.setAttribute("aria-hidden", "false");
+        (modalMode === "signin" ? modalEmail : modalName).focus();
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove("is-open");
+        modalBackdrop.setAttribute("aria-hidden", "true");
+      }
+
+      document.querySelectorAll("[data-open-modal]").forEach(function (el) {
+        el.addEventListener("click", function (e) {
+          e.preventDefault();
+          openModal(el.getAttribute("data-open-modal"));
+        });
+      });
+
+      modalClose.addEventListener("click", closeModal);
+      modalBackdrop.addEventListener("click", function (e) {
+        if (e.target === modalBackdrop) closeModal();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          closeModal();
+          toggleDrawer(false);
+        }
+      });
+
+      modalForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        modalStatus.textContent =
+          modalMode === "signin"
+            ? "Check your inbox — a sign-in link is on the way."
+            : "Received. Someone from Halden will reply shortly.";
+      });
+
+      /* ---------------- FEATURES DATA & CHART ---------------- */
+      const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      const TABS = [
+        {
+          heading: "Enhanced your team productivity",
+          desc: "Halden is an advanced analytics tools provide insights into team performance, engagement, and satisfaction.",
+          items: [
+            { label: "Insights", icon: "spark" },
+            { label: "Engagement", icon: "pulse" },
+            { label: "Performance", icon: "trend" },
+            { label: "Satisfaction", icon: "smile" }
+          ],
+          tag: "Interactions",
+          bars: [14, 56, 74, 100, 74, 56, 56],
+          highlight: "Wed",
+          lineHeight: 60
+        },
+        {
+          heading: "Automate the busywork away",
+          desc: "Sequences, reminders and hand-offs run on their own, so reps spend the day talking to customers.",
+          items: [
+            { label: "Sequences", icon: "layers" },
+            { label: "Reminders", icon: "bell" },
+            { label: "Routing", icon: "branch" },
+            { label: "Hand-offs", icon: "arrow" }
+          ],
+          tag: "Tasks saved",
+          bars: [40, 48, 62, 70, 96, 30, 22],
+          highlight: "Fri",
+          lineHeight: 38
+        },
+        {
+          heading: "See the whole pipeline clearly",
+          desc: "Live dashboards show where every deal stands and which ones need attention before the week is out.",
+          items: [
+            { label: "Forecasts", icon: "compass" },
+            { label: "Dashboards", icon: "grid" },
+            { label: "Win rates", icon: "check" },
+            { label: "Cohorts", icon: "users" }
+          ],
+          tag: "Pipeline",
+          bars: [30, 44, 58, 88, 72, 90, 64],
+          highlight: "Thu",
+          lineHeight: 50
+        },
+        {
+          heading: "Plug into the tools you use",
+          desc: "Calendar, inbox, calls and billing connect in a click and stay in sync without a single spreadsheet.",
+          items: [
+            { label: "Calendar", icon: "cal" },
+            { label: "Inbox", icon: "mail" },
+            { label: "Telephony", icon: "phone" },
+            { label: "Billing", icon: "card" }
+          ],
+          tag: "Syncs",
+          bars: [52, 92, 66, 60, 78, 36, 44],
+          highlight: "Tue",
+          lineHeight: 30
+        }
+      ];
+
+      const ICONS = {
+        spark: '<path d="M10 2.5L11.8 7.5L16.8 9.3L11.8 11.1L10 16.1L8.2 11.1L3.2 9.3L8.2 7.5L10 2.5Z"/>',
+        pulse: '<path d="M2.5 10H6L8 5L11.5 15L14 10H17.5"/>',
+        trend: '<path d="M3 14L8 9L11.5 12L17 5.5M17 5.5H13M17 5.5V9.5"/>',
+        smile: '<circle cx="10" cy="10" r="7"/><path d="M7.5 8.2H7.6M12.4 8.2H12.5M7 12C7.8 13.2 9 13.7 10 13.7C11 13.7 12.2 13.2 13 12"/>',
+        layers: '<path d="M10 3L17 6.8L10 10.6L3 6.8L10 3Z"/><path d="M3 10.2L10 14L17 10.2"/><path d="M3 13.4L10 17.2L17 13.4"/>',
+        bell: '<path d="M5.5 8.5C5.5 5.9 7.5 4 10 4C12.5 4 14.5 5.9 14.5 8.5V12.5L16 14H4L5.5 12.5V8.5Z"/><path d="M8.5 16C8.9 16.6 9.4 17 10 17C10.6 17 11.1 16.6 11.5 16"/>',
+        branch: '<circle cx="5.5" cy="4.5" r="2"/><circle cx="14.5" cy="10" r="2"/><circle cx="5.5" cy="15.5" r="2"/><path d="M5.5 6.5V13.5M5.5 10H12.5"/>',
+        arrow: '<path d="M3.5 10H16M11.5 5.5L16 10L11.5 14.5"/>',
+        compass: '<circle cx="10" cy="10" r="7"/><path d="M12.8 7.2L11 11L7.2 12.8L9 9L12.8 7.2Z"/>',
+        grid: '<rect x="3.5" y="3.5" width="5" height="5"/><rect x="11.5" y="3.5" width="5" height="5"/><rect x="3.5" y="11.5" width="5" height="5"/><rect x="11.5" y="11.5" width="5" height="5"/>',
+        check: '<circle cx="10" cy="10" r="7"/><path d="M6.8 10.2L9 12.4L13.4 7.8"/>',
+        users: '<circle cx="8" cy="7.2" r="2.6"/><path d="M3.2 15.8C3.6 13.4 5.6 12 8 12C10.4 12 12.4 13.4 12.8 15.8"/><path d="M13.5 5.4C14.7 5.7 15.5 6.8 15.5 8C15.5 9.2 14.7 10.3 13.5 10.6M14.5 12.4C16 12.9 17 14 17.3 15.8"/>',
+        cal: '<rect x="3.5" y="4.5" width="13" height="12"/><path d="M3.5 8.5H16.5M7 2.8V5.5M13 2.8V5.5"/>',
+        mail: '<rect x="3" y="4.8" width="14" height="10.4"/><path d="M3 5.5L10 10.8L17 5.5"/>',
+        phone: '<path d="M5.2 3.5H8L9.3 6.8L7.4 8.2C8.3 10 9.8 11.5 11.6 12.4L13 10.5L16.3 11.8V14.6C16.3 15.5 15.5 16.2 14.6 16.1C8.8 15.7 4.1 11 3.7 5.2C3.6 4.3 4.3 3.5 5.2 3.5Z"/>',
+        card: '<rect x="2.8" y="4.8" width="14.4" height="10.4"/><path d="M2.8 8.5H17.2M6 12H9"/>'
+      };
+
+      const tabBar = document.getElementById("tabBar");
+      const tabBtns = Array.from(tabBar.querySelectorAll(".tab-btn"));
+      const featureCopy = document.getElementById("featureCopy");
+      const featureHeading = document.getElementById("featureHeading");
+      const featureDesc = document.getElementById("featureDesc");
+      const featureGrid = document.getElementById("featureGrid");
+      const chartPlot = document.getElementById("chartPlot");
+      const chartGuide = document.getElementById("chartGuide");
+      const chartTag = document.getElementById("chartTag");
+      const chartDays = document.getElementById("chartDays");
+
+      const barNodes = [];
+      const dayNodes = [];
+
+      DAYS.forEach(function (day, i) {
+        const col = document.createElement("div");
+        col.className = "chart-bar-col";
+        const bar = document.createElement("div");
+        bar.className = "chart-bar";
+        bar.style.setProperty("--i", String(i));
+        bar.innerHTML = '<span class="chart-bar-dot"></span><span class="chart-bar-dash"></span>';
+        col.appendChild(bar);
+        chartPlot.appendChild(col);
+        barNodes.push(bar);
+
+        const d = document.createElement("span");
+        d.className = "chart-day";
+        d.textContent = day;
+        chartDays.appendChild(d);
+        dayNodes.push(d);
+      });
+
+      function renderFeatureItems(items) {
+        featureGrid.innerHTML = items
+          .map(function (item) {
+            return (
+              '<div class="feature-item">' +
+              '<svg class="feature-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+              ICONS[item.icon] +
+              "</svg>" +
+              '<div class="feature-label">' +
+              item.label +
+              "</div>" +
+              '<div class="feature-sub">Small description in here</div>' +
+              "</div>"
+            );
+          })
+          .join("");
+      }
+
+      function applyChartData(tab) {
+        chartTag.textContent = tab.tag;
+        chartGuide.style.setProperty("--line-h", tab.lineHeight + "%");
+        const hiIdx = DAYS.indexOf(tab.highlight);
+        tab.bars.forEach(function (val, i) {
+          barNodes[i].style.setProperty("--h", val + "%");
+          barNodes[i].classList.toggle("is-highlight", i === hiIdx);
+          dayNodes[i].classList.toggle("is-highlight", i === hiIdx);
+        });
+      }
+
+      let activeTab = 0;
+      let swapTimer = null;
+
+      function setActiveTab(idx, animateCopy) {
+        activeTab = idx;
+        tabBar.style.setProperty("--active-idx", String(idx));
+        tabBtns.forEach(function (btn, i) {
+          const active = i === idx;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-selected", String(active));
+        });
+
+        const tab = TABS[idx];
+        applyChartData(tab);
+
+        if (!animateCopy || prefersReducedMotion) {
+          featureHeading.textContent = tab.heading;
+          featureDesc.textContent = tab.desc;
+          renderFeatureItems(tab.items);
+          return;
+        }
+
+        clearTimeout(swapTimer);
+        featureCopy.classList.add("is-swapping");
+        const currentItems = Array.from(featureGrid.children);
+        currentItems.forEach(function (el) {
+          el.classList.add("is-swapping");
+        });
+
+        swapTimer = setTimeout(function () {
+          featureHeading.textContent = tab.heading;
+          featureDesc.textContent = tab.desc;
+          renderFeatureItems(tab.items);
+          requestAnimationFrame(function () {
+            featureCopy.classList.remove("is-swapping");
+          });
+        }, 170);
+      }
+
+      setActiveTab(0, false);
+
+      /* Tab auto-advance (4.2s) */
+      const AUTO_DURATION = 4200;
+      let autoEnabled = !prefersReducedMotion;
+      let autoPaused = false;
+      let autoElapsed = 0;
+      let autoLastTime = 0;
+      let featuresVisible = false;
+
+      function tickAutoAdvance(now) {
+        if (!autoEnabled) return;
+        if (!autoLastTime) autoLastTime = now;
+        const dt = now - autoLastTime;
+        autoLastTime = now;
+
+        if (!autoPaused && featuresVisible) {
+          autoElapsed += dt;
+          const p = Math.min(1, autoElapsed / AUTO_DURATION);
+          tabBar.style.setProperty("--tab-progress", p.toFixed(4));
+          if (autoElapsed >= AUTO_DURATION) {
+            autoElapsed = 0;
+            tabBar.style.setProperty("--tab-progress", "0");
+            setActiveTab((activeTab + 1) % TABS.length, true);
+          }
+        }
+        requestAnimationFrame(tickAutoAdvance);
+      }
+
+      if (autoEnabled) {
+        requestAnimationFrame(tickAutoAdvance);
+      } else {
+        tabBar.classList.add("is-stopped");
+      }
+
+      tabBar.addEventListener("mouseenter", function () {
+        autoPaused = true;
+      });
+
+      tabBar.addEventListener("mouseleave", function () {
+        autoPaused = false;
+        autoLastTime = performance.now();
+      });
+
+      tabBtns.forEach(function (btn, idx) {
+        btn.addEventListener("click", function () {
+          autoEnabled = false;
+          tabBar.classList.add("is-stopped");
+          tabBar.style.setProperty("--tab-progress", "0");
+          if (idx !== activeTab) {
+            setActiveTab(idx, true);
+          }
+        });
+      });
+
+      document.querySelectorAll("[data-tab-jump]").forEach(function (link) {
+        link.addEventListener("click", function () {
+          const idx = Number(link.getAttribute("data-tab-jump"));
+          toggleDrawer(false);
+          autoEnabled = false;
+          tabBar.classList.add("is-stopped");
+          setActiveTab(idx, true);
+        });
+      });
+
+      /* Features pointer parallax & chart 3D tilt */
+      const featuresMedia = document.getElementById("featuresMedia");
+      const collageImg = document.getElementById("collageImg");
+      const chartCard = document.getElementById("chartCard");
+
+      if (!prefersReducedMotion) {
+        featuresMedia.addEventListener("pointermove", function (e) {
+          const rect = featuresMedia.getBoundingClientRect();
+          const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+          const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+          collageImg.style.setProperty("--img-x", (-nx * 10).toFixed(2) + "px");
+          collageImg.style.setProperty("--img-y", (-ny * 10).toFixed(2) + "px");
+          chartCard.style.setProperty("--card-x", (nx * 14).toFixed(2) + "px");
+          chartCard.style.setProperty("--card-y", (ny * 14).toFixed(2) + "px");
+          chartCard.style.setProperty("--card-rx", (-ny * 4.5).toFixed(2) + "deg");
+          chartCard.style.setProperty("--card-ry", (nx * 5.5).toFixed(2) + "deg");
+        });
+
+        featuresMedia.addEventListener("pointerleave", function () {
+          collageImg.style.setProperty("--img-x", "0px");
+          collageImg.style.setProperty("--img-y", "0px");
+          chartCard.style.setProperty("--card-x", "0px");
+          chartCard.style.setProperty("--card-y", "0px");
+          chartCard.style.setProperty("--card-rx", "0deg");
+          chartCard.style.setProperty("--card-ry", "0deg");
+        });
+      }
+
+      /* ---------------- SCROLL REVEALS ---------------- */
+      const introEl = document.getElementById("intro");
+      const introHeadline = document.getElementById("introHeadline");
+      const featuresEl = document.getElementById("features");
+      const nightHeading = document.getElementById("nightHeading");
+
+      if (prefersReducedMotion) {
+        introEl.classList.add("is-visible");
+        introHeadline.classList.add("is-revealed");
+        featuresEl.classList.add("is-visible");
+        nightHeading.classList.add("is-revealed");
+        featuresVisible = true;
+      } else {
+        const revealObserver = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              if (entry.target === introEl) {
+                introEl.classList.add("is-visible");
+                introHeadline.classList.add("is-revealed");
+                revealObserver.unobserve(introEl);
+              } else if (entry.target === featuresEl) {
+                featuresEl.classList.add("is-visible");
+                featuresVisible = true;
+                autoLastTime = performance.now();
+                revealObserver.unobserve(featuresEl);
+              } else if (entry.target === nightHeading) {
+                nightHeading.classList.add("is-revealed");
+                revealObserver.unobserve(nightHeading);
+              }
+            });
+          },
+          { threshold: 0.16 }
+        );
+        revealObserver.observe(introEl);
+        revealObserver.observe(featuresEl);
+        revealObserver.observe(nightHeading);
+      }
+
+      /* ---------------- WEBGL TORN-PAPER SHADER ---------------- */
+      const ASSETS = {
+        sky: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_093712_934889a1-5507-486a-85e0-31c87bb725b2.png&w=2400&q=88",
+        painting: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_093759_e422d95f-ccf0-42a4-ad64-da55c989689a.png&w=2400&q=88",
+        hand: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_094238_0cb8b41c-6868-49d6-b48c-0012d95b2932.png&w=900&q=90",
+        night: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_094037_b5fcf34f-3245-4e3e-9e1d-9d2a2d441bf9.png&w=2400&q=88"
+      };
+
+      const VERT_SRC = `
+        attribute vec2 aPos;
+        varying vec2 vUv;
+        void main() {
+          vUv = aPos * 0.5 + 0.5;
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+      `;
+
+      const FRAG_SRC = `
+        precision highp float;
+
+        varying vec2 vUv;
+
+        uniform sampler2D uSkyTex;
+        uniform sampler2D uUnderTex;
+        uniform sampler2D uHandTex;
+
+        uniform vec2 uResolution;
+        uniform vec3 uTexAspects;
+        uniform float uTime;
+        uniform float uOpen;
+        uniform float uHasBaseHole;
+        uniform float uHasHand;
+        uniform float uHasSplit;
+        uniform float uSplitProgress;
+        uniform vec4 uPointer;
+        uniform vec2 uPointerNorm;
+        uniform vec4 uTears[18];
+
+        float hash(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+
+        float vnoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          float a = hash(i);
+          float b = hash(i + vec2(1.0, 0.0));
+          float c = hash(i + vec2(0.0, 1.0));
+          float d = hash(i + vec2(1.0, 1.0));
+          return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+        }
+
+        float snoise(vec2 p) {
+          return vnoise(p) * 2.0 - 1.0;
+        }
+
+        float fbm(vec2 p) {
+          float v = 0.0;
+          float a = 0.5;
+          mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+          for (int i = 0; i < 4; i++) {
+            v += a * snoise(p);
+            p = rot * p * 2.03 + 17.1;
+            a *= 0.5;
+          }
+          return v;
+        }
+
+        float smax(float a, float b, float k) {
+          float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+          return mix(a, b, h) + k * h * (1.0 - h);
+        }
+
+        vec2 coverUv(vec2 uv, float canvasAspect, float texAspect, float zoom) {
+          vec2 scale = vec2(1.0);
+          if (canvasAspect > texAspect) {
+            scale.y = texAspect / canvasAspect;
+          } else {
+            scale.x = canvasAspect / texAspect;
+          }
+          return (uv - 0.5) * (scale / zoom) + 0.5;
+        }
+
+        float handAlphaAt(vec2 huv, float handAppear) {
+          if (huv.x < 0.0 || huv.x > 1.0 || huv.y < 0.0 || huv.y > 1.0) return 0.0;
+          float a = texture2D(uHandTex, huv).a;
+          float wristFade = smoothstep(0.18, 0.72, length(vec2(1.0) - huv));
+          return a * wristFade * handAppear;
+        }
+
+        void main() {
+          float aspect = uResolution.x / max(1.0, uResolution.y);
+          vec2 p = vUv - 0.5;
+          p.x *= aspect;
+
+          float field = -1.5;
+
+          if (uHasBaseHole > 0.5) {
+            vec2 holeCenter = vec2(0.0, -0.03);
+            vec2 hd = p - holeCenter;
+            hd.x /= 0.86;
+            float baseNoise = fbm(hd * 3.4 + 4.2) * 0.08;
+            float openAmt = max(0.0, uOpen);
+            float baseHole = 0.235 * openAmt + baseNoise * smoothstep(0.0, 0.25, openAmt) - length(hd);
+            baseHole = mix(-1.2, baseHole, smoothstep(0.0, 0.06, openAmt));
+            field = smax(field, baseHole, 0.045);
+          }
+
+          if (uHasSplit > 0.5) {
+            float targetX = 0.10 * aspect + p.y * 0.075;
+            float startX = 0.55 * aspect + 0.28;
+            float splitX = mix(startX, targetX, uSplitProgress);
+            float splitNoise = snoise(vec2(p.y * 2.8, 3.7)) * 0.11 + snoise(vec2(p.y * 6.5, 9.2)) * 0.06;
+            float splitField = (p.x - splitX) + splitNoise;
+            field = smax(field, splitField, 0.045);
+          }
+
+          if (uPointer.z > 0.5) {
+            float liveTear = uPointer.w - length(p - uPointer.xy);
+            field = smax(field, liveTear, 0.045);
+          }
+
+          for (int i = 0; i < 18; i++) {
+            vec4 tear = uTears[i];
+            if (tear.z > 0.0001) {
+              float td = tear.z - length(p - tear.xy);
+              field = smax(field, td, 0.045);
+            }
+          }
+
+          float edgeNoise =
+            snoise(p * 13.0) * 0.05 +
+            snoise(p * 42.0 + 17.3) * 0.022 +
+            snoise(p * 120.0 + 53.7) * 0.006;
+          field += edgeNoise;
+
+          /* Sky UVs: cover-fit, +6% zoom, 2-min drift, 0.6% flow, 0.6% parallax */
+          float driftX = sin(uTime * 0.05235988) * 0.012;
+          vec2 flow = vec2(
+            snoise(vUv * 2.4 + uTime * 0.028),
+            snoise(vUv * 2.4 + 11.4 - uTime * 0.024)
+          ) * 0.006;
+          vec2 skyUv = coverUv(vUv, aspect, uTexAspects.x, 1.06) + vec2(driftX, 0.0) + flow + uPointerNorm * 0.006;
+          skyUv = clamp(skyUv, 0.001, 0.999);
+          vec3 skyCol = texture2D(uSkyTex, skyUv).rgb;
+
+          /* Underneath texture UVs: cover-fit, +10% zoom, -1.6% opposite parallax */
+          vec2 underUv = coverUv(vUv, aspect, uTexAspects.y, 1.10) - uPointerNorm * 0.016;
+          underUv = clamp(underUv, 0.001, 0.999);
+          vec3 underTex = texture2D(uUnderTex, underUv).rgb;
+
+          /* Paper torn edge & lifted lip */
+          float holeMask = smoothstep(-0.0018, 0.0018, field);
+          float distOut = max(0.0, -field);
+          float coreWidth = mix(0.007, 0.023, vnoise(p * 28.0 + 9.1));
+          float inCore = 1.0 - smoothstep(coreWidth - 0.0018, coreWidth + 0.0018, distOut);
+
+          float fibre = (vnoise(p * 220.0) - 0.5) * 0.055 + (vnoise(p * 520.0) - 0.5) * 0.032;
+          float rimDark = mix(0.84, 1.0, smoothstep(0.0, 0.0045, distOut));
+          vec3 coreCol = (vec3(0.984, 0.980, 0.965) + fibre) * rimDark;
+
+          float afterCore = max(0.0, distOut - coreWidth);
+          float lipFalloff = 1.0 - smoothstep(0.0, 0.05, afterCore);
+          float lipShadow = 1.0 - 0.13 * pow(lipFalloff, 1.35);
+          float lipHighlight = 0.075 * exp(-pow(afterCore / 0.0035, 2.0));
+          vec3 skyLit = skyCol * lipShadow + lipHighlight;
+
+          vec3 paperCol = mix(skyLit, coreCol, inCore);
+
+          /* Inner hole shadow */
+          float innerShadow = mix(0.42, 1.0, smoothstep(0.0, 0.075, max(0.0, field)));
+          vec3 underCol = underTex * innerShadow;
+
+          vec3 col = mix(paperCol, underCol, holeMask);
+
+          /* Painted hand on hero */
+          if (uHasHand > 0.5) {
+            float handAppear = smoothstep(0.5, 0.95, clamp(uOpen, 0.0, 1.0));
+            if (handAppear > 0.001) {
+              vec2 handCenter = vec2(0.045, -0.03 - 0.165 + 0.05 * (1.0 - handAppear));
+              vec2 huv = (p - handCenter) / 0.5 + 0.5;
+
+              /* Soft offset shadow onto the paper */
+              vec2 shadowBase = huv + vec2(0.026, 0.036);
+              float s0 = handAlphaAt(shadowBase, handAppear);
+              float s1 = handAlphaAt(shadowBase + vec2(0.014, 0.0), handAppear);
+              float s2 = handAlphaAt(shadowBase - vec2(0.014, 0.0), handAppear);
+              float s3 = handAlphaAt(shadowBase + vec2(0.0, 0.014), handAppear);
+              float s4 = handAlphaAt(shadowBase - vec2(0.0, 0.014), handAppear);
+              float shadowAlpha = (s0 * 2.0 + s1 + s2 + s3 + s4) / 6.0;
+              col *= 1.0 - 0.42 * shadowAlpha * (1.0 - holeMask);
+
+              if (huv.x >= 0.0 && huv.x <= 1.0 && huv.y >= 0.0 && huv.y <= 1.0) {
+                vec4 handTex = texture2D(uHandTex, huv);
+                float wristFade = smoothstep(0.18, 0.72, length(vec2(1.0) - huv));
+                float handAlpha = handTex.a * wristFade * handAppear;
+                float handShade = mix(1.0, 0.62, holeMask);
+                col = mix(col, handTex.rgb * handShade, handAlpha);
+              }
+            }
+          }
+
+          /* Animated film grain (+/-0.9%) */
+          float grain = (hash(vUv * uResolution + fract(uTime * 17.3) * 100.0) - 0.5) * 0.018;
+          col = clamp(col + grain, 0.0, 1.0);
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+
+      function loadImage(url) {
+        return new Promise(function (resolve, reject) {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = function () { resolve(img); };
+          img.onerror = function () { reject(new Error("Failed to load " + url)); };
+          img.src = url;
+        });
+      }
+
+      function compileShader(gl, type, src) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, src);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          const log = gl.getShaderInfoLog(shader);
+          gl.deleteShader(shader);
+          throw new Error(log);
+        }
+        return shader;
+      }
+
+      function createTexture(gl, img) {
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        return tex;
+      }
+
+      function easeOutQuartOvershoot(t) {
+        if (t <= 0) return 0;
+        if (t >= 1) return 1;
+        const inv = 1 - t;
+        const quart = 1 - inv * inv * inv * inv;
+        const over = Math.sin(t * Math.PI) * Math.pow(inv, 1.4) * 0.14;
+        return quart + over;
+      }
+
+      function easeOutCubic(t) {
+        const inv = 1 - Math.max(0, Math.min(1, t));
+        return 1 - inv * inv * inv;
+      }
+
+      function setupTearCanvas(options) {
+        const canvas = options.canvas;
+        const container = options.container;
+        const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "high-performance" });
+        if (!gl) {
+          container.classList.add("no-webgl");
+          return null;
+        }
+
+        let program;
+        try {
+          const vs = compileShader(gl, gl.VERTEX_SHADER, VERT_SRC);
+          const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAG_SRC);
+          program = gl.createProgram();
+          gl.attachShader(program, vs);
+          gl.attachShader(program, fs);
+          gl.linkProgram(program);
+          if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+            throw new Error(gl.getProgramInfoLog(program));
+          }
+        } catch (err) {
+          container.classList.add("no-webgl");
+          return null;
+        }
+
+        gl.useProgram(program);
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const aPos = gl.getAttribLocation(program, "aPos");
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+        const loc = {
+          uSkyTex: gl.getUniformLocation(program, "uSkyTex"),
+          uUnderTex: gl.getUniformLocation(program, "uUnderTex"),
+          uHandTex: gl.getUniformLocation(program, "uHandTex"),
+          uResolution: gl.getUniformLocation(program, "uResolution"),
+          uTexAspects: gl.getUniformLocation(program, "uTexAspects"),
+          uTime: gl.getUniformLocation(program, "uTime"),
+          uOpen: gl.getUniformLocation(program, "uOpen"),
+          uHasBaseHole: gl.getUniformLocation(program, "uHasBaseHole"),
+          uHasHand: gl.getUniformLocation(program, "uHasHand"),
+          uHasSplit: gl.getUniformLocation(program, "uHasSplit"),
+          uSplitProgress: gl.getUniformLocation(program, "uSplitProgress"),
+          uPointer: gl.getUniformLocation(program, "uPointer"),
+          uPointerNorm: gl.getUniformLocation(program, "uPointerNorm"),
+          uTears: gl.getUniformLocation(program, "uTears[0]")
+        };
+
+        const textures = {
+          sky: createTexture(gl, options.images.sky),
+          under: createTexture(gl, options.images.under),
+          hand: createTexture(gl, options.images.hand || options.images.sky)
+        };
+
+        const texAspects = [
+          options.images.sky.naturalWidth / Math.max(1, options.images.sky.naturalHeight),
+          options.images.under.naturalWidth / Math.max(1, options.images.under.naturalHeight),
+          options.images.hand ? options.images.hand.naturalWidth / Math.max(1, options.images.hand.naturalHeight) : 1
+        ];
+
+        const tears = [];
+        const tearBuffer = new Float32Array(18 * 4);
+        const pointer = { x: 0, y: 0, active: false, nx: 0, ny: 0, sx: 0, sy: 0 };
+        let lastSpawnPos = null;
+
+        function toAspectCoords(clientX, clientY) {
+          const rect = canvas.getBoundingClientRect();
+          const u = (clientX - rect.left) / Math.max(1, rect.width);
+          const v = 1 - (clientY - rect.top) / Math.max(1, rect.height);
+          const aspect = rect.width / Math.max(1, rect.height);
+          return {
+            px: (u - 0.5) * aspect,
+            py: v - 0.5,
+            nx: (u - 0.5) * 2,
+            ny: (v - 0.5) * 2
+          };
+        }
+
+        function addTear(px, py, maxRadius, duration) {
+          tears.push({
+            x: px,
+            y: py,
+            maxRadius: maxRadius,
+            duration: duration,
+            start: performance.now() * 0.001
+          });
+          if (tears.length > 18) tears.shift();
+        }
+
+        const heroHint = options.hintEl || null;
+        let hinted = false;
+
+        function onPointerMove(e) {
+          if (prefersReducedMotion) return;
+          const coords = toAspectCoords(e.clientX, e.clientY);
+          pointer.x = coords.px;
+          pointer.y = coords.py;
+          pointer.nx = coords.nx;
+          pointer.ny = coords.ny;
+          pointer.active = true;
+
+          if (!hinted && heroHint) {
+            hinted = true;
+            heroHint.classList.add("is-hidden");
+          }
+
+          if (!lastSpawnPos) {
+            lastSpawnPos = { x: coords.px, y: coords.py };
+            addTear(coords.px, coords.py, 0.085 + Math.random() * 0.03, options.tearDuration);
+          } else {
+            const dx = coords.px - lastSpawnPos.x;
+            const dy = coords.py - lastSpawnPos.y;
+            if (Math.hypot(dx, dy) >= 0.055) {
+              lastSpawnPos = { x: coords.px, y: coords.py };
+              addTear(coords.px, coords.py, 0.085 + Math.random() * 0.03, options.tearDuration);
+            }
+          }
+        }
+
+        function onPointerDown(e) {
+          if (prefersReducedMotion) return;
+          const coords = toAspectCoords(e.clientX, e.clientY);
+          pointer.x = coords.px;
+          pointer.y = coords.py;
+          pointer.nx = coords.nx;
+          pointer.ny = coords.ny;
+          pointer.active = true;
+          lastSpawnPos = { x: coords.px, y: coords.py };
+          addTear(coords.px, coords.py, 0.17, 4.2);
+        }
+
+        function onPointerLeave() {
+          pointer.active = false;
+          pointer.nx = 0;
+          pointer.ny = 0;
+          lastSpawnPos = null;
+        }
+
+        canvas.addEventListener("pointermove", onPointerMove);
+        canvas.addEventListener("pointerdown", onPointerDown);
+        canvas.addEventListener("pointerleave", onPointerLeave);
+        canvas.addEventListener("pointercancel", onPointerLeave);
+
+        let width = 0;
+        let height = 0;
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          const rect = canvas.getBoundingClientRect();
+          const w = Math.max(1, Math.round(rect.width * dpr));
+          const h = Math.max(1, Math.round(rect.height * dpr));
+          if (w !== width || h !== height) {
+            width = w;
+            height = h;
+            canvas.width = w;
+            canvas.height = h;
+            gl.viewport(0, 0, w, h);
+          }
+        }
+
+        const startTime = performance.now() * 0.001;
+        let splitStartTime = startTime;
+        let onScreen = true;
+        let rafId = 0;
+
+        function render(nowMs) {
+          if (!onScreen) {
+            rafId = 0;
+            return;
+          }
+
+          resize();
+          const now = nowMs * 0.001;
+          const elapsed = now - startTime;
+
+          /* Smooth pointer parallax */
+          pointer.sx += (pointer.nx - pointer.sx) * 0.1;
+          pointer.sy += (pointer.ny - pointer.sy) * 0.1;
+
+          /* Opening factor */
+          let openFactor = 0;
+          if (options.hasBaseHole) {
+            if (prefersReducedMotion) {
+              openFactor = 1;
+            } else if (elapsed > 0.35) {
+              const t = Math.min(1, (elapsed - 0.35) / 1.5);
+              openFactor = easeOutQuartOvershoot(t);
+            }
+          }
+
+          /* Split progress */
+          let splitProgress = 1;
+          if (options.hasSplit && !prefersReducedMotion) {
+            const st = Math.min(1, Math.max(0, (now - splitStartTime - 0.15) / 1.35));
+            splitProgress = easeOutCubic(st);
+          }
+
+          /* Update active cursor tears */
+          tearBuffer.fill(0);
+          let writeIdx = 0;
+          for (let i = tears.length - 1; i >= 0; i--) {
+            const tear = tears[i];
+            const age = (now - tear.start) / tear.duration;
+            if (age >= 1) {
+              tears.splice(i, 1);
+            }
+          }
+          for (let i = 0; i < tears.length && writeIdx < 18; i++) {
+            const tear = tears[i];
+            const age = (now - tear.start) / tear.duration;
+            const grow = Math.min(1, age / 0.07);
+            const growSmooth = grow * grow * (3 - 2 * grow);
+            const s = Math.max(0, Math.min(1, (age - 0.07) / 0.93));
+            const shrinkSmooth = 1 - s * s * (3 - 2 * s);
+            const r = tear.maxRadius * growSmooth * shrinkSmooth;
+            const o = writeIdx * 4;
+            tearBuffer[o] = tear.x;
+            tearBuffer[o + 1] = tear.y;
+            tearBuffer[o + 2] = r;
+            tearBuffer[o + 3] = 1;
+            writeIdx++;
+          }
+
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, textures.sky);
+          gl.uniform1i(loc.uSkyTex, 0);
+
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, textures.under);
+          gl.uniform1i(loc.uUnderTex, 1);
+
+          gl.activeTexture(gl.TEXTURE2);
+          gl.bindTexture(gl.TEXTURE_2D, textures.hand);
+          gl.uniform1i(loc.uHandTex, 2);
+
+          gl.uniform2f(loc.uResolution, width, height);
+          gl.uniform3f(loc.uTexAspects, texAspects[0], texAspects[1], texAspects[2]);
+          gl.uniform1f(loc.uTime, prefersReducedMotion ? 0 : elapsed);
+          gl.uniform1f(loc.uOpen, openFactor);
+          gl.uniform1f(loc.uHasBaseHole, options.hasBaseHole ? 1 : 0);
+          gl.uniform1f(loc.uHasHand, options.hasHand ? 1 : 0);
+          gl.uniform1f(loc.uHasSplit, options.hasSplit ? 1 : 0);
+          gl.uniform1f(loc.uSplitProgress, splitProgress);
+          gl.uniform4f(loc.uPointer, pointer.x, pointer.y, pointer.active ? 1 : 0, 0.075);
+          gl.uniform2f(loc.uPointerNorm, pointer.sx, pointer.sy);
+          gl.uniform4fv(loc.uTears, tearBuffer);
+
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+          if (!prefersReducedMotion) {
+            rafId = requestAnimationFrame(render);
+          }
+        }
+
+        const io = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              onScreen = entry.isIntersecting;
+              if (onScreen && !rafId) {
+                rafId = requestAnimationFrame(render);
+              }
+            });
+          },
+          { threshold: 0.01 }
+        );
+        io.observe(container);
+        window.addEventListener("resize", function () {
+          if (prefersReducedMotion && onScreen) render(performance.now());
+        });
+
+        rafId = requestAnimationFrame(render);
+
+        return {
+          resetSplit: function () {
+            splitStartTime = performance.now() * 0.001;
+          }
+        };
+      }
+
+      Promise.all([
+        loadImage(ASSETS.sky),
+        loadImage(ASSETS.painting),
+        loadImage(ASSETS.hand),
+        loadImage(ASSETS.night)
+      ])
+        .then(function (imgs) {
+          const skyImg = imgs[0];
+          const paintingImg = imgs[1];
+          const handImg = imgs[2];
+          const nightImg = imgs[3];
+
+          setupTearCanvas({
+            canvas: document.getElementById("heroCanvas"),
+            container: document.getElementById("hero"),
+            hintEl: document.getElementById("heroHint"),
+            images: { sky: skyImg, under: paintingImg, hand: handImg },
+            hasBaseHole: true,
+            hasHand: true,
+            hasSplit: false,
+            tearDuration: 2.8
+          });
+
+          setupTearCanvas({
+            canvas: document.getElementById("nightCanvas"),
+            container: document.getElementById("nightBand"),
+            images: { sky: skyImg, under: nightImg, hand: null },
+            hasBaseHole: false,
+            hasHand: false,
+            hasSplit: true,
+            tearDuration: 3.6
+          });
+        })
+        .catch(function () {
+          document.getElementById("hero").classList.add("no-webgl");
+        });
+    })();
+  </script>
+</body>
+</html>
