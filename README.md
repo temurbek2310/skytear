@@ -1,42 +1,65 @@
-# Sky Tear — Halden CRM Landing Page
+# Sky Tear
 
-A single-file SaaS landing page for **Halden**, a fictional sales CRM, built with plain CSS, vanilla JavaScript, and a hand-written WebGL torn-paper shader—with zero external JavaScript or CSS libraries.
+A landing page with a sky you can rip open. Move your cursor and the clouds tear like paper, showing an oil painting behind them. Then the holes heal.
 
-## Overview
+**[Open the live site](https://skytear.vercel.app)**
 
-The page frames a full-width `1480px` white sheet on a `#bdbdbd` backdrop with `6px` white framing and pairs editorial typography (**Inter Tight** + **Newsreader** variable) with two interactive WebGL canvases:
+[![A cloudy sky torn open like paper, with a painted eye and hand behind it](docs/hero.jpg)](https://skytear.vercel.app)
 
-1. **Hero Torn-Paper Sky**: On load, the cloudy daytime sky tears open in the center to reveal an old-master oil painting behind it, with a painted hand draped over the bottom torn edge. Moving or clicking across the sky rips open ragged paper holes that heal over time.
-2. **Day-to-Night Tear Band**: Reuses the same WebGL shader in vertical split mode, tearing the daytime clouds along a slanted, noisy seam (~`60%` across) into a starry night sky—also interactive with the cursor.
+The page is a design concept for Halden, a made-up CRM for sales teams. The company, its customers and its numbers are fictional.
 
-## Features & Architecture
+## Try this
 
-- **Zero-Dependency Single File**: All markup, styles, shader GLSL (`VERT_SRC` / `FRAG_SRC`), and interactive logic live in [`index.html`](index.html).
-- **Custom WebGL Fragment Shader**:
-  - Aspect-corrected height-`1` coordinate space so holes, hand proportions, and cursor tears scale consistently across any viewport.
-  - Smooth-union signed distance field (`smax`, blend `0.045`) combining the irregular base hole (or slanted night split), live cursor circle (`0.075`), and up to `18` timed pointer/click tears.
-  - Three-octave ragged edge noise (`13`, `42`, `120`), fibrous `#fbfaf6` torn-paper core (`0.007–0.023`), lifted-lip darkening (`13%`) with edge highlight, inner-hole rim shadow (`42%`), opposite-direction parallax + subtle sky flow/drift, and animated `±0.9%` film grain.
-  - `IntersectionObserver` rendering gated to visible canvases, DPR capped at `1.5`, `prefers-reduced-motion` support, and a CSS/image fallback when WebGL is unavailable.
-- **Interactive UI**:
-  - Hero navigation bar with quarter-arc mark, animated menu drawer, and Sign In / Contact Sales modal.
-  - Masked two-line serif headline reveals, 2×2 sprite-sheet overlapping avatars, and an infinite CSS logo marquee (`Orbita`, `Quillhub`, `Bascule`, `tessera`, `MONOROW`, `INTERLOCK`, `clove`).
-  - Four-tab **Features** showcase (`Outreach`, `Automation`, `Analytics`, `Integrations`) with `4.2s` auto-advance (pauses on hover, stops on click), blur-and-drop copy transitions, pointer-reactive collage backdrop, and a 3D-tilting frosted glass weekly bar chart.
-- **Responsive Design**: Adapts cleanly below `860px` (compact nav, stacked media-first features, narrowed logo cells) and `480px` (single-column feature list, `66%` chart card) with touch-drag tearing support.
+- **Move across the sky** to tear it. Click to leave a bigger mark, or drag with a finger on a phone.
+- **Scroll to the last banner**, where the same effect splits day from night.
+- **Open the feature tabs.** They change on their own, pause when you hover and stop when you choose one.
 
-## Local Preview
+| Features | Day into night |
+|---|---|
+| ![Feature tabs beside a statue collage and a weekly chart](docs/features.jpg) | ![A daytime sky torn along a slanted edge into a starry night](docs/night.jpg) |
 
-Because textures load via HTTPS with `crossOrigin="anonymous"`, serve the directory over a local HTTP server rather than `file://`:
+## How it works
+
+Everything is in one file, [`index.html`](index.html). It has no framework, no build step and no JavaScript libraries.
+
+The torn paper is a WebGL fragment shader written for this page:
+
+1. **Shape.** The opening, the cursor and up to 18 recent tears are distance fields, blended so that nearby holes join smoothly.
+2. **Edge.** Three layers of noise make the outline ragged. A thin off-white band adds the paper fibres.
+3. **Depth.** A lifted lip, an inner shadow and opposite movement between layers separate the sky from the painting.
+4. **Healing.** Each tear has a start time, so it closes by itself.
+
+The day and night banner uses the same shader with a slanted split instead of a hole.
+
+### Performance and access
+
+- Each canvas is drawn only while it is on screen, at no more than 1.5× pixel density.
+- Motion is reduced for visitors who ask their device for less of it.
+- Browsers without WebGL get a still image.
+- The layout adapts at 860 px and 480 px.
+
+<img src="docs/phone.jpg" alt="The page on a phone" width="260">
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org).
 
 ```bash
-# Using Node.js
+git clone https://github.com/temurbek2310/skytear.git
+cd skytear
 npx serve .
-
-# Or using Python
-python -m http.server 8000
 ```
 
-Then open the local URL in your browser.
+Open the address it prints. Use a local server instead of double-clicking the file, because WebGL needs the pictures to load over HTTP. You also need to be online: the pictures and fonts load from the web.
 
-## License
+## Make it yours
 
-© 2026 Halden Labs
+| To change | Look in `index.html` for |
+|---|---|
+| Colours and fonts | The variables in `:root`, at the top of the styles |
+| The tear effect | `FRAG_SRC`, the fragment shader |
+| Text and sections | The `hero`, `intro`, `features` and `night-band` sections |
+
+## Built with
+
+HTML, CSS, JavaScript and WebGL. Fonts are [Inter Tight](https://fonts.google.com/specimen/Inter+Tight) and [Newsreader](https://fonts.google.com/specimen/Newsreader).
